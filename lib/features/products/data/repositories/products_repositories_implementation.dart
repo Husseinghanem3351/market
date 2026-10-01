@@ -14,7 +14,7 @@ class ProductsRepositoriesImplementation extends ProductsRepositories {
   }
 
   @override
-  Future<void> deleteProduct(String id) async {
+  Future<void> deleteProduct(int id) async {
     productsLocalDataSource.deleteProduct(id);
   }
 
@@ -24,13 +24,13 @@ class ProductsRepositoriesImplementation extends ProductsRepositories {
   }
 
   @override
-  Future<void> updateProduct(ProductModel product) async {
-    productsLocalDataSource.updateProduct(product);
+  Future<void> updateProduct(ProductModel product,) async {
+    productsLocalDataSource.updateProduct(product,);
   }
 
   @override
-  Future<ProductModel?> searchProduct(String id) async {
-    return await productsLocalDataSource.searchProduct(id);
+  Future<ProductModel?> searchProduct(String barcode) async {
+    return await productsLocalDataSource.searchProduct(barcode);
   }
 
   @override
@@ -54,7 +54,17 @@ class ProductsRepositoriesImplementation extends ProductsRepositories {
   }
 
   @override
-  Future<void> addProductsToCategories(List<String> productsId, int categoryId) async {
+  Future<void> addProductsToCategories(List<int> productsId, int categoryId) async {
     await productsLocalDataSource.addProductsToCategories(productsId, categoryId);
+  }
+
+  @override
+  Future<ProductModel?> searchProductId(int productId) async{
+   return await productsLocalDataSource.searchProductId(productId);
+  }
+
+  @override
+  Future<List<ProductModel>?> searchProductsByNameInCat(String name, int catId) async{
+   return await productsLocalDataSource.searchProductByNameInCategory(name, catId);
   }
 }

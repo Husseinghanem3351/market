@@ -7,7 +7,7 @@ class AddProductsToCategoriesUseCase {
   AddProductsToCategoriesUseCase(this.repositories);
 
   // the call function will execute when use object of the class
-  Future<void> call(List<String> productsId, int categoryId) async {
+  Future<void> call(List<int> productsId, int categoryId) async {
     return await repositories.addProductsToCategories(productsId,categoryId);
   }
 }

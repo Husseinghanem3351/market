@@ -18,8 +18,21 @@ class DefaultFormField extends StatelessWidget {
   final FocusNode? focusNode;
   final List<TextInputFormatter>? formatters;
   final bool? obscureText;
-  const DefaultFormField({super.key,
+  final bool? autoFocus;
+  final bool? readOnly;
+  final Color? textColor;
+  final TextStyle? style;
+  final EdgeInsetsGeometry? contentPadding;
+  final TextStyle? hintStyle;
+
+  const DefaultFormField({
+    super.key,
     this.obscureText,
+    this.readOnly,
+    this.textColor,
+    this.style,
+    this.contentPadding,
+    this.hintStyle,
     this.maxLines,
     this.hintText,
     this.labelText,
@@ -32,18 +45,29 @@ class DefaultFormField extends StatelessWidget {
     this.onFieldSubmitted,
     this.textInputType,
     this.textInputAction,
-    this.onChanged, this.focusNode,
+    this.onChanged,
+    this.focusNode,
     this.formatters,
-
+    this.autoFocus,
   });
 
   @override
   Widget build(BuildContext context) {
+    final TextStyle effectiveStyle = style ??
+        TextStyle(
+          color: textColor ?? Colors.black,
+          fontSize: 14,
+        );
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0,),
+      padding: const EdgeInsets.symmetric(vertical: 2.0),
       child: TextFormField(
-        focusNode:focusNode,
+        style: effectiveStyle,
+        enableInteractiveSelection: true,
+        autofocus: autoFocus ?? false,
+        focusNode: focusNode,
         onChanged: onChanged,
+        readOnly: readOnly ?? false,
         onFieldSubmitted: onFieldSubmitted,
         keyboardType: textInputType ?? TextInputType.name,
         textInputAction: textInputAction ?? TextInputAction.done,
@@ -52,8 +76,19 @@ class DefaultFormField extends StatelessWidget {
         maxLines: maxLines,
         inputFormatters: formatters,
         decoration: InputDecoration(
+          isDense: true,
+          contentPadding: contentPadding ??
+              const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           hintText: hintText,
+          hintStyle: hintStyle ??
+              TextStyle(
+                color: (effectiveStyle.color ?? Colors.grey).withValues(alpha: 0.6),
+                fontSize: 13,
+              ),
           labelText: labelText,
+          labelStyle: TextStyle(
+            color: (effectiveStyle.color ?? Colors.grey).withValues(alpha: 0.8),
+          ),
           label: labelWidget,
           suffixIcon: suffix,
           prefixIcon: prefix,
@@ -63,8 +98,14 @@ class DefaultFormField extends StatelessWidget {
               color: Colors.grey,
             ),
           ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: BorderSide(
+              color: (effectiveStyle.color ?? Colors.grey).withValues(alpha: 0.5),
+            ),
+          ),
         ),
-        obscureText: obscureText??false,
+        obscureText: obscureText ?? false,
       ),
     );
   }

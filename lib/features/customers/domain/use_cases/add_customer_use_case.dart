@@ -7,7 +7,7 @@ class AddCustomerUseCase{
   AddCustomerUseCase(this.repositories);
 
   // the call function will execute when use object of the class
-  Future<void> call(CustomerModel customer) async{
+  Future<int?> call(CustomerModel customer) async{
     return await repositories.addCustomer(customer);
   }
 }

@@ -20,9 +20,9 @@ class DayInvoicesScreen extends StatelessWidget {
             centerTitle: true,
             actions: [
               const Text('الاجمالي: '),
-              Text('$total'),
+              Text('${total.roundToDouble()}'),
               const Text('الربح: '),
-              Text('$reward'),
+              Text('${reward.roundToDouble()}'),
             ],
             title: Text(
               dateDay,

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:market/features/products/data/models/product_model.dart';
+import 'package:market/features/products/presentation/cubit/cubit.dart';
+import 'package:market/features/purchase/presentation/cubit/cubit.dart';
 import 'package:market/features/purchase/presentation/screens/add_purchases_screen.dart';
+import 'package:market/features/purchase/presentation/widgets/purchase_process_info_widget.dart';
 
 import '../../../../global/global_methods.dart';
 
@@ -23,13 +26,16 @@ class PurchaseProductWidget extends StatelessWidget {
         children: [
           IconButton(
             onPressed: () {
-              AddPurchasesScreen.productIdController.text = productModel.id;
-              AddPurchasesScreen.productNameController.text = productModel.name;
-              AddPurchasesScreen.dollarPriceController.text = productModel.dollarPrice?.toString()??'';
-              AddPurchasesScreen.packageController.text = productModel.packageQuantity?.toString()??'';
+              PurchaseProcessInfoWidget.productNameController.text = productModel.name;
+              PurchaseProcessInfoWidget.dollarPriceController.text = productModel.dollarPrice?.toString()??'';
+              PurchaseProcessInfoWidget.buyingPriceDollarController.text = productModel.buyingDollarPrice?.toString()??'';
+              PurchaseProcessInfoWidget.packageController.text = productModel.packageQuantity?.toString()??'';
+              PurchaseProcessInfoWidget.categoryId=productModel.categoryId;
+              PurchasesCubit.get(context).barcodes=productModel.barcodes??[];
+              ProductsCubit.get(context).getCategories();
               navigateTo(
                 context,
-                const AddPurchasesScreen(addExistingProduct: true,),
+                 AddPurchasesScreen(productModel: productModel,),
               );
             },
             icon: const Icon(Icons.add,),

@@ -1,5 +1,5 @@
 class ProductOperationEntity {
-  final double quantity;
+   double quantity;
   final double price;
   final String operationType;
   final String? date;

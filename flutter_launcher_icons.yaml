@@ -1,0 +1,8 @@
+# flutter pub run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: "assets/icon/store_icon-icons.com_54371.ico"
+
+  windows:
+    generate: true
+    image_path: "assets/icon/store_icon-icons.com_54371.ico"
+    icon_size: 48 # min:48, max:256, default: 48

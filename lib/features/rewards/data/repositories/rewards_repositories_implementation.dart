@@ -18,12 +18,17 @@ class RewardsRepositoriesImplementation extends RewardsRepositories {
   }
 
   @override
-  Future<void> getRewards() async {
-    rewardsLocalDataSources.getRewards();
+  Future<List<RewardsModel>?> getRewards() async {
+   return rewardsLocalDataSources.getRewards();
   }
 
   @override
-  Future<void> updateReward(RewardsModel rewardModel) async {
-    rewardsLocalDataSources.updateReward(rewardModel);
+  Future<void> updateReward(double percentage) async {
+    rewardsLocalDataSources.updateReward(percentage);
+  }
+
+  @override
+  Future<List<RewardsModel>?> getSpecificRewards(String date) {
+   return rewardsLocalDataSources.getSpecificRewards(date);
   }
 }

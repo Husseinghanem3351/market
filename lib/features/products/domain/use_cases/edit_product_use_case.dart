@@ -7,7 +7,7 @@ class EditProductUseCase {
   EditProductUseCase(this.repositories);
 
   // the call function will execute when use object of the class
-  Future<void> call(ProductModel product) async {
-    return await repositories.updateProduct(product);
+  Future<void> call(ProductModel product,) async {
+    return await repositories.updateProduct(product,);
   }
 }

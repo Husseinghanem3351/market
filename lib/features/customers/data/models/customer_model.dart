@@ -3,24 +3,23 @@ import 'package:market/features/customers/domain/entities/customer_entity.dart';
 class CustomerModel extends CustomerEntity {
   CustomerModel({
     required super.name,
-    required super.priceSelling,
     super.deptAmount,
-    super.id,
+    super.id, required super.isAdmin,
   });
 
   factory CustomerModel.fromJson(Map<String, dynamic> json) {
     return CustomerModel(
+      isAdmin: json['isAdmin']=='true',
       name: json['name'],
-      priceSelling: json['priceSelling'],
       id: json['id'],
-      deptAmount: json['deptAmount'],
+      deptAmount: json['deptAmount']??0,
     );
   }
 
   Map<String,dynamic> toJson(){
     return {
+      'isAdmin': '$isAdmin',
       'name':name,
-      'priceSelling':priceSelling,
       'deptAmount':deptAmount??0,
     };
   }

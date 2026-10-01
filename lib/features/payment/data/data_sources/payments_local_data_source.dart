@@ -1,10 +1,11 @@
 import 'package:market/global/database.dart';
+import 'package:market/global/existing_amount.dart';
 import '../models/payment_model.dart';
 
 abstract class PaymentsLocalDataSource {
   Future<void> addPayment(PaymentModel payment);
 
-  Future<void> deletePayment(int id);
+  Future<void> deletePayment(int id,double amount);
 
   Future<void> updatePayment(PaymentModel payment);
 
@@ -21,15 +22,17 @@ class PaymentsLocalDataSourceImplementation implements PaymentsLocalDataSource {
           payment.toJson(),
         ),
       );
+      minExistingAmount(payment.amount);
     } catch (error) {
       print(error);
     }
   }
 
   @override
-  Future<void> deletePayment(int id) async {
+  Future<void> deletePayment(int id,double amount) async {
     try {
       await database.rawDelete('delete from payments where id=$id');
+      addExistingAmount(amount);
     } catch (error) {
       print(error);
     }

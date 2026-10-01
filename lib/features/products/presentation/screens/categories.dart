@@ -22,36 +22,41 @@ class Categories extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: BlocConsumer<ProductsCubit, ProductsStates>(
         listener: (context, state) {},
-        builder: (context, state) =>
-            BlocConsumer<ProductsCubit, ProductsStates>(
-          listener: (context, state) {},
-          builder: (context, state) {
-            return Scaffold(
-              appBar: AppBar(
-                actions: [
-                  TextButton(
+        builder: (context, state) {
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('قائمة أصناف وتصنيفات المواد',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple,
+                      foregroundColor: Colors.white,
+                    ),
                     onPressed: () {
                       navigateTo(context, const AddNewCategory());
                     },
-                    child: const Text(
-                      "اضافة صنف",
-                    ),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('إضافة صنف جديد'),
                   ),
-                ],
-              ),
-              body: ListView.separated(
-                itemBuilder: (context, index) => CategoryWidget(
-                  category: categories[index],
                 ),
-                separatorBuilder: (context, index) => Divider(
-                  height: 20,
-                  color: Colors.green.withOpacity(.2),
-                ),
-                itemCount: categories.length,
-              ),
-            );
-          },
-        ),
+              ],
+            ),
+            body: categories.isEmpty
+                ? const Center(child: Text('لا يوجد أصناف مسجلة'))
+                : ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemBuilder: (context, index) => CategoryWidget(
+                      category: categories[index],
+                    ),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
+                    itemCount: categories.length,
+                  ),
+          );
+        },
       ),
     );
   }

@@ -35,13 +35,15 @@ class CategoryWidget extends StatelessWidget {
                     Icons.edit,
                   ),
                 ),
-                TextButton(
-                  onPressed: () {
-                    ProductsCubit.get(context)
-                        .navigateToCategoryProducts(category.id, context);
-                  },
-                  child: Text(
-                    '${category.name} ',
+                Expanded(
+                  child: TextButton(
+                    onPressed: () {
+                      ProductsCubit.get(context)
+                          .navigateToCategoryProducts(category.id, context,category.name);
+                    },
+                    child: Text(
+                      '${category.name} ',
+                    ),
                   ),
                 ),
                 IconButton(

@@ -6,7 +6,7 @@ class DeleteProductUseCase {
   DeleteProductUseCase(this.repositories);
 
   // the call function will execute when use object of the class
-  Future<void> call(String id) async {
+  Future<void> call(int id) async {
     return await repositories.deleteProduct(id);
   }
 }

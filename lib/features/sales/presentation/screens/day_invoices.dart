@@ -17,11 +17,13 @@ class DayInvoices extends StatelessWidget {
         color: Colors.green.withOpacity(.2),
       ),
       itemCount: invoices.length,
-      itemBuilder: (context, index) => InvoiceWidget(
+      itemBuilder: (context, index) {
+        return InvoiceWidget(
         isToday: isToday,
         returnInvoices: returnInvoices,
         invoiceModel: invoices[index],
-      ),
+      );
+      },
     );
   }
 }

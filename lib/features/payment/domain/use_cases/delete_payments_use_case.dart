@@ -6,7 +6,7 @@ class DeletePaymentsUseCase{
   DeletePaymentsUseCase(this.repositories);
 
   // the call function will execute when use object of the class
-  Future<void> call(int id) async{
-    return await repositories.deletePayment(id);
+  Future<void> call(int id,double amount) async{
+    return await repositories.deletePayment(id,amount);
   }
 }

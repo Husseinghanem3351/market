@@ -3,25 +3,32 @@ import 'package:market/features/rewards/domain/entities/rewards_entity.dart';
 class RewardsModel extends RewardsEntity {
   RewardsModel({
     super.id,
-    required super.username,
     required super.dateAndTime,
-    required super.description,
+    required super.balance,
+    required super.reward,
+    required super.sales,
+    required super.purchase,
   });
 
   factory RewardsModel.fromJson(Map<String, dynamic> json) {
-    return RewardsModel(
-      description: json['description'],
+    RewardsModel rewardsModel= RewardsModel(
       id: json['id'],
+      reward: json['reward'],
       dateAndTime: json['dateAndTime'],
-      username: json['username'],
+      balance: json['balance'],
+      sales: json['sales'],
+      purchase: json['purchases'],
     );
+    return rewardsModel;
   }
 
   Map<String, dynamic> toJson() {
     return {
+      'reward':reward,
       'dateAndTime': dateAndTime,
-      'description': description,
-      'username': username,
+      'balance': balance,
+      'sales': sales,
+      'purchases': purchase
     };
   }
 }

@@ -1,13 +1,13 @@
 class CustomerEntity {
-  final int? id;
+   int? id;
   final String name;
-  final double? deptAmount;
-  final String priceSelling;
+   double? deptAmount;
+    bool isAdmin;
 
   CustomerEntity({
     this.id,
     required this.name,
     this.deptAmount,
-    required this.priceSelling,
+    required this.isAdmin,
   });
 }

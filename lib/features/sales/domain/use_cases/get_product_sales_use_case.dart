@@ -8,7 +8,7 @@ class GetProductSalesUseCase{
   GetProductSalesUseCase(this.repositories);
 
   // the call function will execute when use object of the class
-  Future<List<SaleModel>?> call(String productId) async{
+  Future<List<SaleModel>?> call(int productId) async{
     return await repositories.getProductSales(productId);
   }
 }

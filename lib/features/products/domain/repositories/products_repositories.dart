@@ -7,13 +7,14 @@ abstract class ProductsRepositories {
 
   Future<List<ProductModel>?> getProducts();
 
-  Future<ProductModel?> searchProduct(String id);
+  Future<ProductModel?> searchProduct(String barcode);
 
-  Future<void> updateProduct(ProductModel product);
+  Future<void> updateProduct(ProductModel product,);
 
-  Future<void> deleteProduct(String id);
+  Future<void> deleteProduct(int id);
 
   Future<List<ProductModel>?> searchProductsByName(String name);
+  Future<List<ProductModel>?> searchProductsByNameInCat(String name,int catId);
 
   Future<List<ProductModel>?> getcategoryProducts(int id);
 
@@ -21,5 +22,6 @@ abstract class ProductsRepositories {
 
   Future<int> addCategory(CategoryEntity category);
 
-  Future<void> addProductsToCategories(List<String> productsId, int categoryId);
+  Future<void> addProductsToCategories(List<int> productsId, int categoryId);
+  Future<ProductModel?> searchProductId(int productId);
 }

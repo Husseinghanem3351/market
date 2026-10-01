@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexcolor/hexcolor.dart';
 import 'package:market/features/sales/presentation/cubit/cubit.dart';
 import 'package:market/features/sales/presentation/cubit/states.dart';
 import 'package:market/features/sales/presentation/widgets/invoice_information_widget.dart';
@@ -9,6 +9,7 @@ import 'package:market/features/sales/presentation/widgets/sales_items_widget.da
 import 'package:market/features/sales/presentation/widgets/save_invoice_button.dart';
 import 'package:market/features/sales/presentation/widgets/search_by_name_widget.dart';
 import 'package:market/features/sales/presentation/widgets/search_widget.dart';
+import '../../../../global/global_methods.dart';
 import '../widgets/search_products_widget.dart';
 
 class SalesReturn extends StatelessWidget {
@@ -31,7 +32,7 @@ class SalesReturn extends StatelessWidget {
       focusNode: FocusNode(),
       onKeyEvent: (value) {
         if (value.logicalKey.keyId == 4294969349) {
-          SalesCubit.get(context).addInvoice();
+          SalesCubit.get(context).addReturnInvoice();
           SalesReturn.discountController.clear();
           SalesReturn.focusNode.requestFocus();
         }
@@ -44,16 +45,20 @@ class SalesReturn extends StatelessWidget {
             appBar: AppBar(
               leading: IconButton(
                 onPressed: () {
-                  SalesCubit.get(context).sales.clear();
-                  Navigator.pop(context);
+                  if (SalesCubit.get(context).sales.isNotEmpty) {
+                    alertDialog(
+                        context, 'قم بحفظ الفاتورة اولا او افتح نافذة جديدة');
+                  } else {
+                    Navigator.pop(context);
+                  }
                 },
                 icon: const Icon(
                   Icons.arrow_back,
                 ),
               ),
-              actions: const [
+              actions:  const [
                 SearchByNameWidget(),
-                SearchWidget(),
+                SearchWidget(isAdminCustomer: null,),
               ],
               title: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -73,7 +78,13 @@ class SalesReturn extends StatelessWidget {
                   Expanded(
                     flex: 3,
                     child: Container(
-                      color: Colors.red.withOpacity(.3),
+                      decoration: BoxDecoration(
+                          color: HexColor('#F1F3F5'),
+                          boxShadow: const [BoxShadow(color: Colors.grey,blurRadius: 1)],
+                          borderRadius: const BorderRadius.only(
+                            bottomRight: Radius.circular(10),
+                            topRight: Radius.circular(10),
+                          )),
                       child: const Padding(
                         padding: EdgeInsets.all(8.0),
                         child: Column(
@@ -82,7 +93,7 @@ class SalesReturn extends StatelessWidget {
                             ...[
                               SalesItemsWidget(),
                             ],
-                            SearchProductsWidget(),
+                            SearchProductsWidget(isAdminCustomer: null ),
                             SaveInvoiceButton(
                               isReturn: true,
                             ),

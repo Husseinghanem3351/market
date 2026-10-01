@@ -16,8 +16,8 @@ class InvoiceRepositoriesImplementation implements InvoiceRepositories {
     invoicesLocalDataSource.addReturnInvoice(invoiceModel);
   }
   @override
-  Future<void> deleteInvoice(int id) async {
-    invoicesLocalDataSource.deleteInvoice(id);
+  Future<void> deleteInvoice(InvoiceModel invoice,double price) async {
+    invoicesLocalDataSource.deleteInvoice(invoice,price);
   }
 
   @override

@@ -7,8 +7,8 @@ class CustomersRepositoriesImplementation implements CustomersRepositories {
       CustomersLocalDataSourceImplementation();
 
   @override
-  Future<void> addCustomer(CustomerModel customerModel) async {
-    await customersLocalDataSource.addCustomer(customerModel);
+  Future<int?> addCustomer(CustomerModel customerModel) async {
+    return await customersLocalDataSource.addCustomer(customerModel);
   }
 
   @override
@@ -24,5 +24,15 @@ class CustomersRepositoriesImplementation implements CustomersRepositories {
   @override
   Future<void> updateCustomer(CustomerModel customerModel) async {
     await customersLocalDataSource.updateCustomer(customerModel);
+  }
+
+  @override
+  Future<void> resetAccount(CustomerModel customerModel) async{
+    await customersLocalDataSource.resetCustomerAccount(customerModel);
+  }
+
+  @override
+  Future<CustomerModel?> getCustomer(int customerId) async {
+    return await customersLocalDataSource.getCustomer(customerId);
   }
 }

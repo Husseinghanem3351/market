@@ -7,6 +7,7 @@ class DefaultButton extends StatelessWidget {
   final void Function()? onPressed;
   final TextStyle? textStyle;
   final double? paddingContent;
+  final double? width;
   final double? opacity;
   final Color? spColor;
   final ShapeBorder? shapeBorder;
@@ -19,6 +20,7 @@ class DefaultButton extends StatelessWidget {
     required this.onPressed,
     this.textStyle,
     this.paddingContent,
+    this.width,
     this.opacity,
     this.spColor,
     this.shapeBorder,
@@ -26,17 +28,24 @@ class DefaultButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialButton(
-      splashColor: spColor,
-      shape: shapeBorder ??
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: Container(
+        width: width,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          color: color,
+        ),
+        child: MaterialButton(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
           ),
-      onPressed: onPressed,
-      color: color?.withOpacity(opacity ?? .4),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: paddingContent ?? 12.0),
-        child: mainBtn(context),
+          onPressed: onPressed,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: paddingContent ?? 10.0),
+            child: mainBtn(context),
+          ),
+        ),
       ),
     );
   }
@@ -46,8 +55,7 @@ class DefaultButton extends StatelessWidget {
       return Text(
         '$textBtn',
         textAlign: TextAlign.center,
-        style: textStyle ??
-            Theme.of(context).textTheme.bodySmall,
+        style: textStyle ?? Theme.of(context).textTheme.bodySmall,
       );
     } else {
       return btn!;

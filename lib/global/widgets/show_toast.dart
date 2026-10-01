@@ -28,7 +28,6 @@ void showToast({
     backgroundColor: color,
   );
   WidgetsBinding.instance.addPostFrameCallback((_) =>ScaffoldMessenger.of(context).showSnackBar(snackBarConst));
-
 }
 
 Size _textSize(String text, TextStyle style, double maxWidth) {

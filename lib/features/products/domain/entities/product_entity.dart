@@ -1,15 +1,23 @@
+import 'package:market/features/products/data/models/tier_price_model.dart';
+
 class ProductEntity {
-  final String id;
-  final String name;
+  final int? id;
+  int? categoryId;
+  String name;
   double quantity;
   double buyingPrice;
   double sellingPrice;
-  final double? dollarPrice;
-  final int? packageQuantity;
-  final double? packagePrice;
+  double? dollarPrice;
+  double? buyingDollarPrice;
+  int? packageQuantity;
+  double? packagePrice;
+  late List<String>? barcodes;
+  List<TierPriceModel>? tierPrices;
 
   ProductEntity({
+    this.categoryId,
     this.dollarPrice,
+    this.buyingDollarPrice,
     this.packageQuantity,
     required this.id,
     required this.name,
@@ -17,5 +25,7 @@ class ProductEntity {
     required this.buyingPrice,
     required this.sellingPrice,
     required this.packagePrice,
+    this.barcodes,
+    this.tierPrices,
   });
 }

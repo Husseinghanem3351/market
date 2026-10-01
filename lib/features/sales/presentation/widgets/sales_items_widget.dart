@@ -19,9 +19,9 @@ class SalesItemsWidget extends StatelessWidget {
           child: ListView.separated(
             itemBuilder: (context, index) {
               return SaleWidget(
+                productModel: SalesCubit.get(context).products[index],
                 saleModel: SalesCubit.get(context).sales[index],
                 index: index,
-                quantity: SalesCubit.get(context).quantities[index],
               );
             },
             separatorBuilder: (context, index) => const SizedBox(

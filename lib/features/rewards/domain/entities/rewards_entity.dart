@@ -1,14 +1,16 @@
-
 class RewardsEntity {
   final int? id;
-  final String username;
   final String dateAndTime;
-  final String description;
+  final double balance;
+  final double sales;
+  final double reward;
+  final double purchase;
 
-  RewardsEntity({
-    required this.username,
+  RewardsEntity( {
+    required this.balance,
+    required this.sales,
+    required this.purchase,
     required this.dateAndTime,
-    required this.description,
-    this.id,
+    this.id, required this.reward,
   });
 }

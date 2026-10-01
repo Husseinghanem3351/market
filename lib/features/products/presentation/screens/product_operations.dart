@@ -1,70 +1,95 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:market/features/products/presentation/cubit/cubit.dart';
+import 'package:market/features/products/presentation/widgets/month_widget.dart';
+import 'package:market/features/products/presentation/widgets/product_operation_widget.dart';
 
-import '../../data/models/product_operation_model.dart';
+import '../../../../global/global.dart';
+import '../cubit/states.dart';
 
 class ProductOperations extends StatelessWidget {
   const ProductOperations({
     super.key,
-    required this.productsOperation,
+ required this.productId,
   });
 
-  final List<ProductOperationModel> productsOperation;
+
+  final int productId;
 
   @override
   Widget build(BuildContext context) {
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(),
-        body: ListView.separated(
-            itemBuilder: (context, index) => Container(
-              padding: const EdgeInsets.all(10),
-                  color: productsOperation[index].operationType == 'sell'
-                      ? Colors.blueGrey.withOpacity(.3)
-                      : Colors.white,
-                  child: Column(
+      child: BlocConsumer<ProductsCubit, ProductsStates>(
+        builder: (BuildContext context, ProductsStates state) {
+          return Scaffold(
+            appBar: AppBar(
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Row(
                     children: [
-                      Text(productsOperation[index].operationType != 'sell'
-                          ? 'شراء'
-                          : 'بيع'),
-                      if (productsOperation[index].date != null)
-                        Row(
-                          children: [
-                            const Text('التاريخ'),
-                            const SizedBox(width: 50,),
-                            Text(productsOperation[index].date!),
-                          ],
-                        ),
-                      Row(
-                        children: [
-                          const Text('الكمية'),
-                          const SizedBox(width: 50,),
-                          Text('${productsOperation[index].quantity}'),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          const Text('السعر'),
-                          const SizedBox(width: 50,),
-                          Text('${productsOperation[index].price}'),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          const Text('الاسم'),
-                          const SizedBox(width: 50,),
-                          Text(productsOperation[index].name),
-                        ],
-                      ),
+                      const Text('المبيعات:'),
+                      Text(sales.toString()),
                     ],
                   ),
                 ),
-            separatorBuilder: (context, index) => Container(
-                  height: 5,
-                  width: double.infinity,
-                  color: Colors.black12,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Row(
+                    children: [
+                      const Text('المشتريات:'),
+                      Text(purchases.toString()),
+                    ],
+                  ),
                 ),
-            itemCount: productsOperation.length,),
+              ],
+            ),
+            body: Column(
+              children: [
+                TextButton(
+                    onPressed: () {
+                      ProductsCubit.get(context).changeShowOperations();
+                    },
+                    child: Text(
+                      ProductsCubit.get(context).thisMonthOperations
+                          ? 'عرض كل الأشهر'
+                          : 'عرض هذا الشهر',
+                    ),),
+                if(ProductsCubit.get(context).thisMonthOperations)
+                Expanded(
+                  child: ListView.separated(
+                    itemBuilder: (context, index) => ProductOperationWidget(
+                      productOperationModel:ProductsCubit.get(context).productOperationsMonth[index],
+                    ),
+                    separatorBuilder: (context, index) => Container(
+                      height: 5,
+                      width: double.infinity,
+                      color: Colors.black12,
+                    ),
+                    itemCount:ProductsCubit.get(context).productOperationsMonth.length,
+                  ),
+                ),
+                if(!ProductsCubit.get(context).thisMonthOperations)
+                  Expanded(
+                    child: ListView.separated(
+                      itemBuilder: (context, index) => MonthWidget(
+                        date:ProductsCubit.get(context).months[index],
+                         productId: productId,
+                      ),
+                      separatorBuilder: (context, index) => Container(
+                        height: 5,
+                        width: double.infinity,
+                        color: Colors.black12,
+                      ),
+                      itemCount: ProductsCubit.get(context).months.length,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+        listener: (BuildContext context, ProductsStates state) {},
       ),
     );
   }

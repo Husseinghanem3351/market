@@ -12,8 +12,8 @@ class PaymentRepositoriesImplementation implements PaymentRepositories {
   }
 
   @override
-  Future<void> deletePayment(int id) async {
-    await paymentsLocalDataSource.deletePayment(id);
+  Future<void> deletePayment(int id,double amount) async {
+    await paymentsLocalDataSource.deletePayment(id,amount);
   }
 
   @override

@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:market/features/products/data/models/product_model.dart';
+import 'package:market/features/products/data/models/tier_price_model.dart';
 import 'package:market/features/products/domain/entities/category.dart';
 import 'package:market/features/purchase/data/data_sources/purchase_local_data_sources.dart';
+import 'package:market/global/global.dart';
+import 'package:market/global/global_methods.dart';
 
 import '../../../../global/database.dart';
 
@@ -11,23 +15,45 @@ abstract class ProductsLocalDataSource {
 
   Future<List<ProductModel>?> getProducts();
 
-  Future<ProductModel?> searchProduct(String id);
+  Future<List<ProductModel>?> getWrongQuantityProducts();
+
+  Future<ProductModel?> searchProduct(String barcode);
+
+  Future<ProductModel?> searchProductId(int productId);
 
   Future<List<ProductModel>?> searchProductByName(String name);
 
-  Future<void> deleteProduct(String id);
+  Future<List<ProductModel>?> searchProductByNameInCategory(
+      String name, int catID);
 
-  Future<void> updateProduct(ProductModel product);
+  Future<void> deleteProduct(int id);
+
+  Future<void> updateProduct(
+    ProductModel product,
+  );
 
   Future<List<ProductModel>?> getCategoryProducts(int categoryId);
 
   Future<List<CategoryEntity>?> getCategories();
 
   Future<int> addCategory(CategoryEntity category);
+
   Future<void> editCategory(CategoryEntity category);
+
   Future<void> deleteCategory(int catId);
 
-  Future<void> addProductsToCategories(List<String> productsId, int categoryId);
+  Future<void> addProductsToCategories(List<int> productsId, int categoryId);
+
+  Future<void> updateNewProducts(
+    List<ProductModel> products,
+    String name,
+    double? dollarPrice,
+    double? buyingDollarPrice,
+    double buyingPrice,
+    double sellingPrice,
+    int? packageQuantity,
+    double? packagePrice,
+  );
 }
 
 class ProductsLocalDataSourceImplementation implements ProductsLocalDataSource {
@@ -37,27 +63,65 @@ class ProductsLocalDataSourceImplementation implements ProductsLocalDataSource {
   @override
   Future<void> addProduct(ProductModel product) async {
     try {
-
-      await database.transaction(
+      final id = await database.transaction(
         (txn) => txn.insert(
           'productsNew',
           product.toJson(),
         ),
       );
+      for (var element in product.barcodes!) {
+        await database.transaction((txn) => txn.insert(
+              'barcodes',
+              {
+                'productId': id,
+                'barcode': element,
+              },
+            ));
+      }
+      await _saveTierPrices(id, product.tierPrices);
     } catch (error) {
-      print(error);
+      if (kDebugMode) {
+        print(error);
+      }
     }
   }
 
   @override
-  Future<void> deleteProduct(String id) async {
+  Future<void> deleteProduct(int id) async {
     try {
-      // database.rawDelete('delete from productsBarcodes where id = "$id"');
+      database.rawDelete('delete from barcodes where productId = \'$id\'');
       database.rawDelete(
-        'delete from productsNew where id = "$id"',
+        'delete from productsNew where id = \'$id\'',
       );
     } catch (error) {
-      print(error);
+      if (kDebugMode) {
+        print(error);
+      }
+    }
+  }
+
+  Future<List<TierPriceModel>> _getTierPrices(int productId) async {
+    final value = await database.rawQuery(
+        'select * from productTierPrices where productId = ? order by quantity asc',
+        [productId]);
+    return value.map((e) => TierPriceModel.fromJson(e)).toList();
+  }
+
+  Future<void> _saveTierPrices(
+      int productId, List<TierPriceModel>? tierPrices) async {
+    await database.rawDelete(
+        'delete from productTierPrices where productId = ?', [productId]);
+    if (tierPrices != null) {
+      for (var tier in tierPrices) {
+        await database.transaction((txn) => txn.insert(
+              'productTierPrices',
+              {
+                'productId': productId,
+                'quantity': tier.quantity,
+                'price': tier.price,
+              },
+            ));
+      }
     }
   }
 
@@ -68,66 +132,100 @@ class ProductsLocalDataSourceImplementation implements ProductsLocalDataSource {
       List<ProductModel> products = [];
       for (var element in value) {
         ProductModel productModel = ProductModel.fromJson(element);
-        // final barcodesValue = await database.rawQuery(
-        //     'select productId from productsBarcodes where id= ${productModel.id}');
-        // print('barcodes $barcodesValue');
-        // List<String> barcodes = barcodesValue
-        //     .map<String>(
-        //       (e) => e['productId'].toString(),
-        //     )
-        //     .toList();
-        // // productModel.barcodes = barcodes;
+        final barcodesValue = await database.rawQuery(
+            'select * from barcodes where productId = ${productModel.id}');
+        List<String> barcodes = [];
+        for (var b in barcodesValue) {
+          barcodes.add(b['barcode'].toString());
+        }
+        productModel.barcodes = barcodes;
+        productModel.tierPrices = await _getTierPrices(productModel.id!);
         products.add(productModel);
       }
+
       return products;
     } catch (error) {
-      print(error);
+      if (kDebugMode) {
+        print(error);
+      }
     }
     return null;
-    // List<SaleModel> sales=await salesLocalDataSources.getSalesInvoice(id);
   }
 
   @override
-  Future<void> updateProduct(ProductModel product) async {
+  Future<void> updateProduct(
+    ProductModel product,
+  ) async {
     try {
-      // database.rawDelete('delete from productsBarcodes where id = "${product.id}"');
-      // for (var element in product.barcodes!) {
-      //   await database.transaction((txn) => txn.insert(
-      //     'productsBarcodes',
-      //     {
-      //       'productId': element,
-      //       'id': product.id,
-      //     },
-      //   ));
-      // }
-      database.rawUpdate('update productsNew set '
+      if (product.barcodes != null && product.barcodes!.isNotEmpty) {
+        database.rawDelete(
+            'delete from barcodes where productId = \'${product.id}\'');
+        for (var element in product.barcodes!) {
+          await database.transaction((txn) => txn.insert(
+                'barcodes',
+                {
+                  'productId': product.id,
+                  'barcode': element,
+                },
+              ));
+        }
+      }
+      await _saveTierPrices(product.id!, product.tierPrices);
+      await database.rawUpdate('update productsNew set '
           'buyingPrice=${product.buyingPrice},'
-          'name="${product.name}",'
+          'name=\'${product.name}\','
           'quantity=${product.quantity},'
           'packageQuantity=${product.packageQuantity},'
           'dollarPrice=${product.dollarPrice},'
           'packagePrice=${product.packagePrice},'
+          'buyingPriceDollar=${product.buyingDollarPrice},'
           'sellingPrice=${product.sellingPrice} '
-          'where id="${product.id}"');
+          'where id =${product.id}');
     } catch (error) {
-      print(error);
+      if (kDebugMode) {
+        print(error);
+      }
     }
   }
 
   @override
-  Future<ProductModel?> searchProduct(String productId) async {
+  Future<ProductModel?> searchProductId(int productId) async {
     try {
-      // final barcode =  database.rawQuery(
-      //     'select productId from productsBarcodes where productId= $productId').toString();
-
       final value = await database
-          .rawQuery('select * from productsNew where id="$productId"');
+          .rawQuery('select * from productsNew where id=\'$productId\'');
       if (value.isNotEmpty) {
-         ProductModel productModel= ProductModel.fromJson(value[0]);
+        ProductModel productModel = ProductModel.fromJson(value[0]);
+        final barcodes = await database.rawQuery(
+            'select * from barcodes where productId = ${productModel.id}');
+        productModel.barcodes = List.generate(
+          barcodes.length,
+          (index) => barcodes[index]['barcode'].toString(),
+        );
+        productModel.tierPrices = await _getTierPrices(productModel.id!);
         return productModel;
       }
     } catch (error) {
-      print(error);
+      if (kDebugMode) {
+        print(error);
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<ProductModel?> searchProduct(String barcode) async {
+    try {
+      final val = await database.rawQuery(
+          'select productId from barcodes where barcode = ?', [barcode.trim()]);
+      if (val.isNotEmpty) {
+        final int productId = val[0]['productId'] as int;
+        ProductModel? productModel = await searchProductId(productId);
+        return productModel;
+      }
+    } catch (error) {
+      if (kDebugMode) {
+        print(error);
+      }
     }
     return null;
   }
@@ -135,28 +233,40 @@ class ProductsLocalDataSourceImplementation implements ProductsLocalDataSource {
   @override
   Future<List<ProductModel>?> searchProductByName(String name) async {
     try {
-      final value = await database
-          .rawQuery('select * from productsNew where name like "%$name%"');
+      final value = name.isEmpty || name == ' '
+          ? []
+          : await database.rawQuery(
+              'select * from productsNew where name like \'%$name%\'');
 
       if (value.isNotEmpty) {
         List<ProductModel> products = [];
         for (var element in value) {
           ProductModel productModel = ProductModel.fromJson(element);
-          // final barcodesValue = await database.rawQuery(
-          //     'select productId from productsBarcodes where id= ${productModel.id}');
-          // print('barcodes $barcodesValue');
-          // List<String> barcodes = barcodesValue
-          //     .map<String>(
-          //       (e) => e['productId'].toString(),
-          // )
-          //     .toList();
-          // productModel.barcodes = barcodes;
+          final value = await database.rawQuery(
+              'select * from barcodes where productId = ${productModel.id}');
+          productModel.barcodes = List.generate(
+            value.length,
+            (index) => value[index]['barcode'].toString(),
+          );
+          productModel.tierPrices = await _getTierPrices(productModel.id!);
           products.add(productModel);
+        }
+        return products;
+      } else {
+        List<int> ids = await getCacheProducts() ?? [];
+        List<ProductModel> products = [];
+        for (var id in ids) {
+          ProductModel? productModel = await searchProductId(id);
+          if (productModel != null) {
+            products.add(productModel);
+          }
         }
         return products;
       }
     } catch (error) {
-      print(error);
+      if (kDebugMode) {
+        print(error);
+      }
     }
     return null;
   }
@@ -171,21 +281,22 @@ class ProductsLocalDataSourceImplementation implements ProductsLocalDataSource {
         List<ProductModel> products = [];
         for (var element in value) {
           ProductModel productModel = ProductModel.fromJson(element);
-          // final barcodesValue = await database.rawQuery(
-          //     'select productId from productsBarcodes where id= ${productModel.id}');
-          // print('barcodes $barcodesValue');
-          // List<String> barcodes = barcodesValue
-          //     .map<String>(
-          //       (e) => e['productId'].toString(),
-          // )
-          //     .toList();
-          // productModel.barcodes = barcodes;
+          final value = await database.rawQuery(
+              'select * from barcodes where productId = ${productModel.id}');
+          List<String> barcodes = [];
+          for (var element in value) {
+            barcodes.add(element['barcode'].toString());
+          }
+          productModel.barcodes = barcodes;
+          productModel.tierPrices = await _getTierPrices(productModel.id!);
           products.add(productModel);
         }
         return products;
       }
     } catch (error) {
-      print(error);
+      if (kDebugMode) {
+        print(error);
+      }
     }
     return null;
   }
@@ -203,7 +314,9 @@ class ProductsLocalDataSourceImplementation implements ProductsLocalDataSource {
         }).toList();
       }
     } catch (e) {
-      print(e);
+      if (kDebugMode) {
+        print(e);
+      }
     }
     return null;
   }
@@ -221,32 +334,36 @@ class ProductsLocalDataSourceImplementation implements ProductsLocalDataSource {
         ),
       );
     } catch (e) {
-      print(e);
+      if (kDebugMode) {
+        print(e);
+      }
     }
     return id;
   }
 
   @override
   Future<void> addProductsToCategories(
-      List<String> productsId, int categoryId) async {
+      List<int> productsId, int categoryId) async {
     try {
       await database.rawUpdate('update productsNew set '
           'categoryId =$Null '
-          'where categoryId="$categoryId"');
+          'where categoryId=\'$categoryId\'');
       for (var productId in productsId) {
         database.rawUpdate('update productsNew set '
             'categoryId =$categoryId '
-            'where id="$productId"');
+            'where id=\'$productId\'');
       }
     } catch (error) {
-      print(error);
+      if (kDebugMode) {
+        print(error);
+      }
     }
   }
 
   @override
-  Future<void> deleteCategory(int catId)async {
+  Future<void> deleteCategory(int catId) async {
     database.rawDelete(
-      'delete from categories where id = "$catId"',
+      'delete from categories where id = \'$catId\'',
     );
     database.rawUpdate('update productsNew set '
         'categoryId= $Null '
@@ -254,10 +371,146 @@ class ProductsLocalDataSourceImplementation implements ProductsLocalDataSource {
   }
 
   @override
-  Future<void> editCategory(CategoryEntity category) async{
+  Future<void> editCategory(CategoryEntity category) async {
     database.rawUpdate('update categories set '
-        'categoryName = "${category.name}" '
+        'categoryName = \'${category.name}\' '
         'where id = ${category.id}');
   }
 
+  @override
+  Future<List<ProductModel>?> searchProductByNameInCategory(
+      String name, int catID) async {
+    try {
+      final value = await database.rawQuery(
+          'select * from productsNew where (categoryId != $catID or categoryId is Null) and name like \'%$name%\'');
+      if (value.isNotEmpty) {
+        List<ProductModel> products = [];
+        for (var element in value) {
+          ProductModel productModel = ProductModel.fromJson(element);
+          final value = await database.rawQuery(
+              'select * from barcodes where productId = ${productModel.id}');
+
+          productModel.barcodes = List.generate(
+            value.length,
+            (index) => value[index]['barcode'].toString(),
+          );
+          productModel.tierPrices = await _getTierPrices(productModel.id!);
+          products.add(productModel);
+        }
+        return products;
+      }
+    } catch (error) {
+      if (kDebugMode) {
+        print(error);
+      }
+    }
+    return null;
+  }
+
+  @override
+  Future<void> updateNewProducts(
+    List<ProductModel> products,
+    String name,
+    double? dollarPrice,
+    double? buyingDollarPrice,
+    double buyingPrice,
+    double sellingPrice,
+    int? packageQuantity,
+    double? packagePrice,
+  ) async {
+    List<String> barcodes = [];
+    List<Map> sales = [];
+    List<Map> purchases = [];
+    double quantity = 0;
+    for (final element in products) {
+      quantity += element.quantity;
+    }
+    for (final p in products) {
+      final val = await database
+          .rawQuery('select barcode from barcodes where productId= ${p.id}');
+      for (var element in val) {
+        barcodes.add(element['barcode']!.toString());
+      }
+      await database.rawDelete('delete from barcodes where productId = \'${p.id}\'');
+      await database.rawDelete(
+        'delete from productsNew where id = \'${p.id}\'',
+      );
+      final List<Map> thisSales = await database
+          .rawQuery('select * from salesNew where productId = \'${p.id}\'');
+      final List<Map> thisPurchases = await database
+          .rawQuery('select * from purchaseNew where productId = \'${p.id}\'');
+      sales.addAll(thisSales);
+      purchases.addAll(thisPurchases);
+      await database.delete('salesNew', where: 'productId = \'${p.id}\'');
+      await database.delete('purchaseNew', where: 'productId = \'${p.id}\'');
+    }
+    ProductModel product = ProductModel(
+      name: name,
+      quantity: quantity,
+      buyingPrice: buyingPrice,
+      sellingPrice: sellingPrice,
+      dollarPrice: dollarPrice,
+      packageQuantity: packageQuantity,
+      packagePrice: packagePrice,
+      buyingDollarPrice: buyingDollarPrice,
+    );
+    final id = await database.transaction(
+      (txn) {
+        return txn.insert(
+          'productsNew',
+          product.toJson(),
+        );
+      },
+    );
+    for (var element in barcodes) {
+      await database.transaction((txn) => txn.insert(
+            'barcodes',
+            {
+              'productId': id,
+              'barcode': element,
+            },
+          ));
+    }
+    for (final element in sales) {
+      await database.transaction(
+        (txn) => txn.insert('salesNew', {
+          'id': element['id'],
+          'productName': element['productName'],
+          'productId': id,
+          'quantity': element['quantity'],
+          'price': element['price'],
+          'saleInvoice': element['saleInvoice'],
+          'userName': element['userName'],
+          'customerName': element['customerName'],
+          'customerId': element['customerId'],
+        }),
+      );
+    }
+    for (final element in purchases) {
+      await database.transaction((txn) => txn.insert(
+            'purchaseNew',
+            {
+              'id': element['id'],
+              'productName': element['productName'],
+              'productId': id,
+              'quantity': element['quantity'],
+              'dateAndTime': element['dateAndTime'],
+              'sellingPrice': element['sellingPrice'],
+              'buyingPrice': element['buyingPrice'],
+              'packageQuantity': element['packageQuantity'],
+              'userName': element['userName'],
+            },
+          ));
+    }
+  }
+
+  @override
+  Future<List<ProductModel>?> getWrongQuantityProducts() async {
+    final value = await database.rawQuery('select * from productsNew where quantity <= ${minimumQuantity??1} ');
+    return value
+        .map(
+          (e) => ProductModel.fromJson(e),
+        )
+        .toList();
+  }
 }

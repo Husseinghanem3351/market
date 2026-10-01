@@ -3,12 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:market/features/sales/data/models/sale_model.dart';
 import 'package:market/features/sales/presentation/cubit/cubit.dart';
 import 'package:market/features/sales/presentation/cubit/states.dart';
+import 'package:market/global/widgets/default_button.dart';
 
 class InvoiceWidget extends StatelessWidget {
   const InvoiceWidget({
     super.key,
     required this.invoiceModel,
-    required this.returnInvoices, required this.isToday,
+    required this.returnInvoices,
+    required this.isToday,
   });
 
   final InvoiceModel invoiceModel;
@@ -25,38 +27,68 @@ class InvoiceWidget extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(15),
           decoration: BoxDecoration(
-            color: Colors.blueGrey.withOpacity(.2),
+            color: Colors.blueGrey.withValues(alpha: .4),
             borderRadius: BorderRadius.circular(15),
           ),
           child: Column(
             children: [
-              Text(invoiceModel.dateAndTime.substring(0,16)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 30),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      invoiceModel.dateAndTime.substring(0, 16),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    if (invoiceModel.customerName != null)
+                      Text(
+                        invoiceModel.customerName!,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SizedBox(width: width / 4.5, child: const Text('الاسم')),
-                  SizedBox(width: width / 4.5, child: const Text('الكمية')),
-                  SizedBox(width: width / 4.5, child: const Text('السعر')),
-                  if (invoiceModel.customerName != null)
-                    SizedBox(
-                      width: width / 4.5,
-                      child: const Text(
-                        'اسم الزبون',
+                  SizedBox(width: width / 6, child: const Text('الاسم')),
+                  SizedBox(width: width / 6, child: const Text('الكمية')),
+                  SizedBox(width: width / 6, child: const Text('السعر')),
+                  const Spacer(),
+                  if (!returnInvoices )
+                    IconButton(
+                      onPressed: () {
+                        SalesCubit.get(context).deleteInvoice(
+                          invoiceModel,
+                          context,
+                          invoiceModel.price,
+                        );
+                      },
+                      icon: const Icon(
+                        Icons.delete,
                       ),
                     ),
-                  const Spacer(),
-                  if(!returnInvoices&&isToday)
-                  IconButton(
+                  DefaultButton(
                     onPressed: () {
-                      SalesCubit.get(context).deleteInvoice(
-                        invoiceModel.id!,
-                        context
+                      SalesCubit.get(context).printInvoice(
+                        invoiceModel.price + invoiceModel.discount,
+                        context,
+                        invoiceModel.sales!,
+                        null,
+                        invoiceModel.discount,
+                        true,
+                        0,
                       );
                     },
-                    icon: const Icon(
-                      Icons.delete,
-                    ),
-                  ),
+                    textBtn: 'طباعة الفاتورة',
+                  )
                 ],
               ),
               Column(
@@ -67,20 +99,16 @@ class InvoiceWidget extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         SizedBox(
-                            width: width / 4.5,
+                            width: width / 6,
                             child:
                                 Text(invoiceModel.sales![index].productName)),
                         SizedBox(
-                            width: width / 4.5,
+                            width: width / 6,
                             child:
                                 Text('${invoiceModel.sales![index].quantity}')),
                         SizedBox(
-                            width: width / 4.5,
+                            width: width / 6,
                             child: Text('${invoiceModel.sales![index].price}')),
-                        if (invoiceModel.customerName != null)
-                          SizedBox(
-                              width: width / 4.5,
-                              child: Text('${invoiceModel.customerName}')),
                         const Spacer(),
                       ],
                     );
