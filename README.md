@@ -1,16 +1,23 @@
-# market
+# Market App
+Windows application for managing a real market (purchase and sale transactions).
 
-A new Flutter project.
+## Features
+- Manage sales and purchase operations
+- Print invoices for customers
+- View statistics about market performance
+- Clean Architecture with multi-layered state management
+- Bloc for state management and responsive UI design
+
+## Tech Stack
+Flutter • Dart • SQLite • Bloc • Clean Architecture
+
+## Demo
+[Watch Video](https://youtu.be/VSPTLRkYdnE)
 
 ## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Husseinghanem3351/market
+   ```
+2. Run `flutter pub get`
+3. Start with `flutter run`
