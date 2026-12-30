@@ -33,9 +33,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
           final int totalCustomers = allCustomers.length;
           final double totalDebt = allCustomers.fold(
               0.0, (sum, item) => sum + (item.deptAmount ?? 0));
-          final int debtorCount = allCustomers
-              .where((c) => (c.deptAmount ?? 0) > 0)
-              .length;
+          final int debtorCount =
+              allCustomers.where((c) => (c.deptAmount ?? 0) > 0).length;
 
           return Scaffold(
             appBar: AppBar(
@@ -91,8 +90,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                 // 3. Customers List
                 Expanded(
                   child: filteredCustomers.isEmpty
-                      ? const Center(
-                          child: Text('لا يوجد زبائن مطايقين للبحث'))
+                      ? const Center(child: Text('لا يوجد زبائن مطايقين للبحث'))
                       : ListView.builder(
                           itemCount: filteredCustomers.length,
                           itemBuilder: (context, index) => CustomerWidget(
@@ -130,14 +128,13 @@ class _CustomersScreenState extends State<CustomersScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
+                    style:
+                        TextStyle(fontSize: 12, color: Colors.grey.shade700)),
                 const SizedBox(height: 2),
                 Text(
                   value,
                   style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: color),
+                      fontSize: 14, fontWeight: FontWeight.bold, color: color),
                 ),
               ],
             ),
@@ -202,9 +199,8 @@ class CustomerWidget extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: hasDept
-                            ? Colors.red.shade50
-                            : Colors.green.shade50,
+                        color:
+                            hasDept ? Colors.red.shade50 : Colors.green.shade50,
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: hasDept
@@ -240,6 +236,15 @@ class CustomerWidget extends StatelessWidget {
                         style: TextStyle(fontSize: 12)),
                   ),
                   const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'كشف الحساب المؤرشف',
+                    onPressed: () async {
+                      await CustomerCubit.get(context)
+                          .navigateToArchivedAccountStatement(
+                              customerModel, context);
+                    },
+                    icon: const Icon(Icons.archive_outlined),
+                  ),
                   IconButton(
                     tooltip: 'حذف الزبون',
                     onPressed: () {

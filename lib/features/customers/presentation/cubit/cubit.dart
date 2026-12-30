@@ -6,6 +6,7 @@ import 'package:market/features/customers/data/data_sources/customers_local_data
 import 'package:market/features/customers/data/models/payments_customer_model.dart';
 import 'package:market/features/customers/presentation/cubit/states.dart';
 import 'package:market/features/customers/presentation/screens/account_statement.dart';
+import 'package:market/features/customers/presentation/screens/archived_account_statement.dart';
 import 'package:market/features/sales/presentation/widgets/select_customer_widget.dart';
 import 'package:market/features/sales/data/data_sources/invoices_local_data_source.dart';
 import 'package:market/features/sales/data/models/sale_model.dart';
@@ -405,6 +406,24 @@ class CustomerCubit extends Cubit<CustomerStates> {
     await getCustomerAccount(customer);
     if (context.mounted) {
       navigateTo(context, const AccountStatement());
+    }
+
+    emit(GetCustomerSuccessState());
+  }
+  Future<void> navigateToArchivedAccountStatement(
+    CustomerModel customer,
+    BuildContext context,
+  ) async {
+    currentCustomer = await CustomersUseCases.getCustomerUseCase(customer.id!);
+    payments = await sl<CustomersLocalDataSource>()
+        .getArchivedPayingCustomer(customer.id!);
+    invoices = await sl<CustomersLocalDataSource>()
+        .getArchivedCustomerInvoices(customer.id!);
+    if (context.mounted) {
+      navigateTo(
+        context,
+        ArchivedAccountStatement(customerModel: customer),
+      );
     }
 
     emit(GetCustomerSuccessState());

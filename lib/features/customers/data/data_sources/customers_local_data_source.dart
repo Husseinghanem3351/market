@@ -28,6 +28,10 @@ abstract class CustomersLocalDataSource {
   Future<void> payDept(double deptAmount, CustomerModel customer);
 
   Future<List<PaymentsCustomerModel>?> getPayingCustomer(int customerId);
+
+  Future<List<PaymentsCustomerModel>> getArchivedPayingCustomer(int customerId);
+
+  Future<List<InvoiceModel>> getArchivedCustomerInvoices(int customerId);
 }
 
 class CustomersLocalDataSourceImplementation
@@ -89,7 +93,10 @@ class CustomersLocalDataSourceImplementation
   }
 
   @override
-  Future<void> payDept(double deptAmount, CustomerModel customer,) async {
+  Future<void> payDept(
+    double deptAmount,
+    CustomerModel customer,
+  ) async {
     try {
       InvoicesLocalDataSource invoicesLocalDataSource =
           InvoiceLocalDataSourceImplementation();
@@ -106,11 +113,11 @@ class CustomersLocalDataSourceImplementation
       double sumInvoices = 0;
       double reward = 0;
       int index = 0;
-      while (index <invoices!.length ) {
+      while (index < invoices!.length) {
         if (sumInvoices < newDept) {
           sumInvoices += invoices[index].price;
         } else {
-          if(invoices[index].status=='not paid') {
+          if (invoices[index].status == 'not paid') {
             invoices[index].status = 'paid';
             await invoicesLocalDataSource.updateInvoice(invoices[index]);
             reward += invoices[index].reward;
@@ -134,9 +141,10 @@ class CustomersLocalDataSourceImplementation
           ? double.tryParse(value[0]['sales'].toString()) ?? 0
           : 0;
 
-      double allRewards = (rewardAmount.isNotEmpty && rewardAmount[0]['reward'] != null)
-          ? double.tryParse(rewardAmount[0]['reward'].toString()) ?? 0
-          : 0;
+      double allRewards =
+          (rewardAmount.isNotEmpty && rewardAmount[0]['reward'] != null)
+              ? double.tryParse(rewardAmount[0]['reward'].toString()) ?? 0
+              : 0;
       await database.rawUpdate(
         'update reward set sales= ${allSales + deptAmount} where dateAndTime =\'${DateTime.now().toString().substring(0, 10)}\'',
       );
@@ -171,17 +179,46 @@ class CustomersLocalDataSourceImplementation
 
   @override
   Future<void> resetCustomerAccount(CustomerModel customer) async {
-    await database.rawDelete(
-      'delete from customerPaying where customerId = ${customer.id}',
-    );
-    final value = await database.rawQuery(
-        'select id from salesInvoicesNew where customerId = ${customer.id}');
-    for (final element in value) {
-      await database.rawDelete(
-          'DELETE FROM salesNew WHERE saleInvoice = ${element['id']}');
+    await database.transaction((txn) async {
+      await txn.execute(
+          'CREATE TABLE IF NOT EXISTS archivedCustomerPaying AS SELECT * FROM customerPaying WHERE 0');
+      await txn.rawInsert(
+          'INSERT INTO archivedCustomerPaying SELECT * FROM customerPaying WHERE customerId = ? AND id NOT IN (SELECT id FROM archivedCustomerPaying)',
+          [customer.id]);
+
+      await txn.rawDelete(
+          'DELETE FROM customerPaying WHERE customerId = ?', [customer.id]);
+    });
+  }
+
+  @override
+  Future<List<PaymentsCustomerModel>> getArchivedPayingCustomer(
+      int customerId) async {
+    final tables = await database.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'archivedCustomerPaying'");
+    if (tables.isEmpty) return [];
+    final rows = await database.rawQuery(
+        'SELECT * FROM archivedCustomerPaying WHERE customerId = ? ORDER BY date DESC, id DESC',
+        [customerId]);
+    return rows.map((row) => PaymentsCustomerModel.fromJson(row)).toList();
+  }
+
+  @override
+  Future<List<InvoiceModel>> getArchivedCustomerInvoices(int customerId) async {
+    final rows = await database.rawQuery(
+        "SELECT * FROM salesInvoicesNew WHERE customerId = ? AND status = 'paid' ORDER BY dateAndTime DESC",
+        [customerId]);
+    final invoices = <InvoiceModel>[];
+    for (final row in rows) {
+      final invoice = InvoiceModel.fromJson(Map<String, dynamic>.from(row));
+      final sales = await database.rawQuery(
+          'SELECT * FROM salesNew WHERE saleInvoice = ?', [invoice.id]);
+      invoice.sales = sales
+          .map((sale) => SaleModel.fromJson(Map<String, dynamic>.from(sale)))
+          .toList();
+      invoices.add(invoice);
     }
-    database.rawDelete(
-        'Delete from salesInvoicesNew where customerId = ${customer.id}');
+    return invoices;
   }
 
   @override

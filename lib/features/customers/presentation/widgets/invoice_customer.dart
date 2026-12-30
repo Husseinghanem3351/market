@@ -4,10 +4,16 @@ import 'package:market/features/customers/presentation/cubit/cubit.dart';
 import 'package:market/features/sales/data/models/sale_model.dart';
 
 class InvoiceCustomer extends StatelessWidget {
-  const InvoiceCustomer({super.key, required this.invoiceModel, required this.customerModel});
+  const InvoiceCustomer({
+    super.key,
+    required this.invoiceModel,
+    required this.customerModel,
+    this.readOnly = false,
+  });
 
   final InvoiceModel invoiceModel;
   final CustomerModel customerModel;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -28,15 +34,16 @@ class InvoiceCustomer extends StatelessWidget {
                 const Text('الاسم'),
                 const Text('الكمية'),
                 const Text('السعر'),
-                IconButton(
-                  onPressed: () {
-                    CustomerCubit.get(context).deleteInvoice(
-                        invoiceModel, context, invoiceModel.price,customerModel);
-                  },
-                  icon: const Icon(
-                    Icons.delete,
+                if (!readOnly)
+                  IconButton(
+                    onPressed: () {
+                      CustomerCubit.get(context).deleteInvoice(invoiceModel,
+                          context, invoiceModel.price, customerModel);
+                    },
+                    icon: const Icon(
+                      Icons.delete,
+                    ),
                   ),
-                ),
               ],
             ),
             Column(
@@ -80,8 +87,7 @@ class InvoiceCustomer extends StatelessWidget {
                 ),
               ],
             ),
-            if(invoiceModel.status=='paid')
-            const Icon(Icons.check),
+            if (invoiceModel.status == 'paid') const Icon(Icons.check),
           ],
         ),
       ),
