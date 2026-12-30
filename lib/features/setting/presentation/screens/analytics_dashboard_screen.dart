@@ -121,26 +121,42 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
 
       // 4. Most and Least Sold Items
       mostSoldItems = await database.rawQuery('''
-        SELECT s.productName, SUM(s.quantity) as totalQty, SUM(s.price) as totalSales
-        FROM salesNew s
-        JOIN salesInvoicesNew i ON s.saleInvoice = i.id
-        WHERE 1=1 $invoiceFilter
-        GROUP BY s.productName
-        ORDER BY totalSales DESC
-        LIMIT 10
-      ''');
-
-      leastSoldItems = await database.rawQuery('''
-        SELECT p.name AS productName, COALESCE(s.totalQty, 0) AS totalQty,
-          COALESCE(s.totalSales, 0) AS totalSales
+        SELECT p.name AS productName, COALESCE(SUM(x.totalQty), 0) AS totalQty,
+          COALESCE(SUM(x.totalSales), 0) AS totalSales
         FROM productsNew p
         LEFT JOIN (
           SELECT s.productId, SUM(s.quantity) AS totalQty, SUM(s.price) AS totalSales
           FROM salesNew s JOIN salesInvoicesNew i ON s.saleInvoice = i.id
           WHERE 1=1 $invoiceFilter
           GROUP BY s.productId
-        ) s ON s.productId = p.id
-        ORDER BY COALESCE(s.totalSales, 0) ASC
+          UNION ALL
+          SELECT rs.productId, -SUM(rs.quantity) AS totalQty, -SUM(rs.price) AS totalSales
+          FROM returnSales rs JOIN returnSalesInvoice r ON rs.saleInvoice = r.id
+          WHERE 1=1 $returnFilter
+          GROUP BY rs.productId
+        ) x ON x.productId = p.id
+        GROUP BY p.id, p.name
+        ORDER BY totalSales DESC
+        LIMIT 10
+      ''');
+
+      leastSoldItems = await database.rawQuery('''
+        SELECT p.name AS productName, COALESCE(SUM(x.totalQty), 0) AS totalQty,
+          COALESCE(SUM(x.totalSales), 0) AS totalSales
+        FROM productsNew p
+        LEFT JOIN (
+          SELECT s.productId, SUM(s.quantity) AS totalQty, SUM(s.price) AS totalSales
+          FROM salesNew s JOIN salesInvoicesNew i ON s.saleInvoice = i.id
+          WHERE 1=1 $invoiceFilter
+          GROUP BY s.productId
+          UNION ALL
+          SELECT rs.productId, -SUM(rs.quantity) AS totalQty, -SUM(rs.price) AS totalSales
+          FROM returnSales rs JOIN returnSalesInvoice r ON rs.saleInvoice = r.id
+          WHERE 1=1 $returnFilter
+          GROUP BY rs.productId
+        ) x ON x.productId = p.id
+        GROUP BY p.id, p.name
+        ORDER BY totalSales ASC
         LIMIT 10
       ''');
 
