@@ -5,7 +5,7 @@ import 'package:market/features/products/data/models/product_model.dart';
 import 'package:market/features/products/presentation/cubit/cubit.dart';
 import 'package:market/features/products/presentation/cubit/states.dart';
 import 'package:market/global/global_methods.dart';
-import 'package:market/global/system_log.dart';
+import 'package:market/global/use_cases.dart';
 import 'package:market/global/widgets/default_button.dart';
 import 'package:market/global/widgets/default_text_form_field.dart';
 
@@ -444,7 +444,7 @@ class _EditProductState extends State<EditProduct> {
                                 );
                                 if (reason == null || reason.isEmpty || !context.mounted) return;
                                 final newValues = 'الاسم: ${productNameController.text}، سعر البيع: ${sellingPriceController.text}، سعر الشراء: ${buyingPriceController.text}، الكمية: ${quantityController.text}، سعر الدولار: ${dollarPriceController.text}، الطرد: ${packageController.text} بسعر ${packagePriceController.text}';
-                                await insertSystemLog(
+                                await SystemLogsUseCases.add(
                                   'EDIT_PRODUCT',
                                   'المنتج: ${widget.productModel.name}، السبب: $reason، قبل: $oldValues، بعد: $newValues',
                                 );

@@ -13,7 +13,6 @@ import 'package:market/features/sales/data/models/sale_model.dart';
 import 'package:market/features/setting/presentation/screens/edit_currency.dart';
 import 'package:market/features/setting/presentation/screens/edit_price_with_percentage.dart';
 import 'package:market/global/global.dart';
-import 'package:market/global/system_log.dart';
 import 'package:market/global/widgets/show_toast.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
@@ -229,7 +228,7 @@ class ProductsCubit extends Cubit<ProductsStates> {
     if (insure == true) {
       final product = products?.where((item) => item.id == id).firstOrNull;
       await ProductsUseCases.deleteProductUseCase(id);
-      await insertSystemLog(
+      await SystemLogsUseCases.add(
         'DELETE_PRODUCT',
         'المنتج: ${product?.name ?? id}',
       );

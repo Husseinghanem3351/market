@@ -14,7 +14,6 @@ import 'package:market/global/existing_amount.dart';
 import 'package:market/global/flutter_secure_storage.dart';
 import 'package:market/global/global.dart';
 import 'package:market/global/global_methods.dart';
-import 'package:market/global/system_log.dart';
 import 'package:printing/printing.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -109,7 +108,7 @@ class SalesCubit extends Cubit<SalesStates> {
           products.insert(0, product);
           quantities.insert(0, product.quantity);
           SalesScreen.price += itemPrice;
-          await insertSystemLog(
+          await SystemLogsUseCases.add(
             'ADD_SALE_PRODUCT',
             'المنتج: ${product.name}، السعر: $itemPrice، الكمية: 1',
           );
@@ -163,7 +162,7 @@ class SalesCubit extends Cubit<SalesStates> {
           sales.insert(0, saleModel);
           quantities.insert(0, product.quantity);
           SalesScreen.price += itemPrice;
-          await insertSystemLog(
+          await SystemLogsUseCases.add(
             'ADD_SALE_PRODUCT',
             'المنتج: ${product.name}، السعر: $itemPrice، الكمية: 1',
           );
@@ -238,7 +237,7 @@ class SalesCubit extends Cubit<SalesStates> {
 
   removeItem(int index, double price) {
     final item = sales[index];
-    insertSystemLog(
+    SystemLogsUseCases.add(
       'REMOVE_SALE_PRODUCT',
       'المنتج: ${item.productName}، السعر: ${item.price}، الكمية: ${item.quantity}',
     );
@@ -365,7 +364,7 @@ class SalesCubit extends Cubit<SalesStates> {
         await insureDialog(context, 'هل انت متاكد انك تريد حذف هذه الفاتورة');
     if (insure == true) {
       await SalesUseCases.deleteInvoiceUseCase(invoice, price);
-      await insertSystemLog(
+      await SystemLogsUseCases.add(
         'DELETE_SALES_INVOICE',
         'رقم الفاتورة: ${invoice.id ?? ''}، الإجمالي: ${invoice.price}',
       );

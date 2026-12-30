@@ -13,8 +13,8 @@ import 'package:market/features/sales/presentation/cubit/cubit.dart';
 import 'package:market/features/setting/presentation/screens/edit_price_screen.dart';
 import 'package:market/features/setting/presentation/screens/analytics_dashboard_screen.dart';
 import 'package:market/global/global_methods.dart';
-import 'package:market/global/database_logs_screen.dart';
-import 'package:market/global/system_log.dart';
+import 'package:market/global/use_cases.dart';
+import 'package:market/features/setting/presentation/screens/system_logs_screen.dart';
 
 import '../../../products/presentation/screens/merge_products.dart';
 import '../../../sales/presentation/screens/invoices.dart';
@@ -165,7 +165,7 @@ class ToInfoScreen extends StatelessWidget {
                     subtitle: 'عرض العمليات والمستخدم والتوقيت',
                     icon: Icons.history,
                     color: Colors.deepOrange,
-                    onTap: () => navigateTo(context, const DatabaseLogsScreen()),
+                    onTap: () => navigateTo(context, const SystemLogsScreen()),
                   ),
                   _buildDashboardModuleCard(
                     title: 'تقارير الأرباح والمكافآت',
@@ -173,7 +173,7 @@ class ToInfoScreen extends StatelessWidget {
                     icon: Icons.trending_up,
                     color: Colors.purple,
                     onTap: () {
-                      insertSystemLog('OPEN_PROFITS', 'دخول واجهة الأرباح');
+                      SystemLogsUseCases.add('OPEN_PROFITS', 'دخول واجهة الأرباح');
                       RewardCubit.get(context).getRewards();
                       navigateTo(context, const ChooseDate());
                     },

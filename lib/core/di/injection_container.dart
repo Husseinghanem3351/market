@@ -24,6 +24,9 @@ import 'package:market/features/sales/data/repositories/sales_repositories_imple
 import 'package:market/features/sales/domain/repositories/invoice_repositories.dart';
 import 'package:market/features/sales/domain/repositories/sales_repositories.dart';
 import 'package:market/features/sessions/data/data_sources/sessions_local_data_sources.dart';
+import 'package:market/features/setting/data/data_sources/system_logs_local_data_source.dart';
+import 'package:market/features/setting/data/repositories/system_logs_repository_implementation.dart';
+import 'package:market/features/setting/domain/repositories/system_logs_repository.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -56,6 +59,9 @@ Future<void> initDI() async {
   sl.registerLazySingleton<SessionsLocalDataSources>(
     () => SessionsLocalDataSourcesImplementation(),
   );
+  sl.registerLazySingleton<SystemLogsLocalDataSource>(
+    () => SystemLogsLocalDataSourceImplementation(),
+  );
 
   // Repositories
   sl.registerLazySingleton<SalesRepositories>(
@@ -81,5 +87,8 @@ Future<void> initDI() async {
   );
   sl.registerLazySingleton<RewardsRepositories>(
     () => RewardsRepositoriesImplementation(),
+  );
+  sl.registerLazySingleton<SystemLogsRepository>(
+    () => SystemLogsRepositoryImplementation(sl<SystemLogsLocalDataSource>()),
   );
 }

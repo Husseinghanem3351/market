@@ -1,5 +1,6 @@
 // define the use cases here call it in cubit
 import 'package:flutter/cupertino.dart';
+import 'package:market/core/di/injection_container.dart';
 import 'package:market/features/customers/data/models/customer_model.dart';
 import 'package:market/features/customers/data/repositories/customers_repositories_implementation.dart';
 import 'package:market/features/customers/domain/repositories/customers_repositories.dart';
@@ -49,6 +50,9 @@ import 'package:market/features/sales/domain/use_cases/delete_invoice_use_case.d
 import 'package:market/features/sales/domain/use_cases/get_invoices_day_use_case.dart';
 import 'package:market/features/sales/domain/use_cases/get_product_sales_use_case.dart';
 import 'package:market/features/sales/domain/use_cases/get_sale_date_use_case.dart';
+import 'package:market/features/setting/domain/repositories/system_logs_repository.dart';
+import 'package:market/features/setting/domain/use_cases/add_system_log_use_case.dart';
+import 'package:market/global/global.dart';
 import 'package:market/features/sales/domain/use_cases/get_sales_operation_use_case.dart';
 import '../features/customers/domain/use_cases/get_customer_use_case.dart';
 import '../features/employers/domain/use_cases/delete_employer_use_case.dart';
@@ -68,6 +72,8 @@ import '../features/purchase/domain/use_cases/update_purchase_use_case.dart';
 import '../features/rewards/domain/use_cases/get_rewards_use_case.dart';
 import '../features/sales/domain/use_cases/get_invoices_use_case.dart';
 import '../features/sales/domain/use_cases/get_return_invoices_use_case.dart';
+import '../features/setting/domain/entities/system_log_entity.dart';
+import '../features/setting/domain/use_cases/get_system_logs_use_case.dart';
 
 class SalesUseCases {
   static SalesRepositories salesRepositories =
@@ -100,6 +106,18 @@ class SalesUseCases {
 
   static getSalesOperationsUseCase(int productId) =>
       GetSalesOperationUseCase(salesRepositories)(productId);
+}
+
+class SystemLogsUseCases {
+  static Future<void> add(String operation, String details) =>
+      AddSystemLogUseCase(sl<SystemLogsRepository>())(
+        operation: operation,
+        details: details,
+        userName: currentUserName,
+      );
+
+  static Future<List<SystemLogEntity>> getAll() =>
+      GetSystemLogsUseCase(sl<SystemLogsRepository>())();
 }
 
 class RewardsUseCase {
