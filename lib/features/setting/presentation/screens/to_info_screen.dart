@@ -11,6 +11,7 @@ import 'package:market/features/rewards/presentation/cubit/cubit.dart';
 import 'package:market/features/rewards/presentation/screens/choose_date.dart';
 import 'package:market/features/sales/presentation/cubit/cubit.dart';
 import 'package:market/features/setting/presentation/screens/edit_price_screen.dart';
+import 'package:market/features/setting/presentation/screens/analytics_dashboard_screen.dart';
 import 'package:market/global/global_methods.dart';
 
 import '../../../products/presentation/screens/merge_products.dart';
@@ -165,6 +166,15 @@ class ToInfoScreen extends StatelessWidget {
                     onTap: () {
                       RewardCubit.get(context).getRewards();
                       navigateTo(context, const ChooseDate());
+                    },
+                  ),
+                  _buildDashboardModuleCard(
+                    title: 'لوحة التحليل الإحصائي',
+                    subtitle: 'تحليل مالي ومعدلات المبيعات والمخزون',
+                    icon: Icons.analytics_outlined,
+                    color: Colors.indigoAccent,
+                    onTap: () {
+                      navigateTo(context, const AnalyticsDashboardScreen());
                     },
                   ),
                   _buildDashboardModuleCard(
