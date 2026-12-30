@@ -165,7 +165,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
         JOIN salesInvoicesNew i ON s.saleInvoice = i.id
         WHERE 1=1 $invoiceFilter
         GROUP BY categoryName
-        ORDER BY totalSales DESC
+        ORDER BY totalQty DESC
         LIMIT 10
       ''');
 
@@ -177,7 +177,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
         JOIN salesInvoicesNew i ON s.saleInvoice = i.id
         WHERE 1=1 $invoiceFilter
         GROUP BY categoryName
-        ORDER BY totalSales ASC
+        ORDER BY totalQty ASC
         LIMIT 10
       ''');
 
