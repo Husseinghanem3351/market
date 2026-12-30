@@ -13,6 +13,8 @@ import 'package:market/features/sales/presentation/cubit/cubit.dart';
 import 'package:market/features/setting/presentation/screens/edit_price_screen.dart';
 import 'package:market/features/setting/presentation/screens/analytics_dashboard_screen.dart';
 import 'package:market/global/global_methods.dart';
+import 'package:market/global/database_logs_screen.dart';
+import 'package:market/global/system_log.dart';
 
 import '../../../products/presentation/screens/merge_products.dart';
 import '../../../sales/presentation/screens/invoices.dart';
@@ -159,11 +161,19 @@ class ToInfoScreen extends StatelessWidget {
                 mainAxisSpacing: 12,
                 children: [
                   _buildDashboardModuleCard(
+                    title: 'سجل حركات الحذف والتعديل',
+                    subtitle: 'عرض العمليات والمستخدم والتوقيت',
+                    icon: Icons.history,
+                    color: Colors.deepOrange,
+                    onTap: () => navigateTo(context, const DatabaseLogsScreen()),
+                  ),
+                  _buildDashboardModuleCard(
                     title: 'تقارير الأرباح والمكافآت',
                     subtitle: 'استعراض أرباح اليوم والمواسم والنسب',
                     icon: Icons.trending_up,
                     color: Colors.purple,
                     onTap: () {
+                      insertSystemLog('OPEN_PROFITS', 'دخول واجهة الأرباح');
                       RewardCubit.get(context).getRewards();
                       navigateTo(context, const ChooseDate());
                     },

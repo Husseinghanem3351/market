@@ -7,6 +7,7 @@ import 'package:market/features/sales/presentation/screens/sales_return.dart';
 import 'package:market/features/setting/presentation/screens/to_info_screen.dart';
 import 'package:market/global/global.dart';
 import 'package:market/global/global_methods.dart';
+import 'package:market/global/system_log.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, this.customerId});
@@ -140,6 +141,7 @@ class HomeScreen extends StatelessWidget {
                       icon: Icons.shopping_cart_checkout,
                       gradientColors: [const Color(0xFF059669), Colors.teal.shade600],
                       onTap: () {
+                        insertSystemLog('OPEN_INVOICES', 'دخول واجهة فواتير المبيعات');
                         if (CustomerCubit.get(context).currentCustomer !=
                             null) {
                           CustomerCubit.get(context).selectCustomer(

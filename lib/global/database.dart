@@ -216,6 +216,14 @@ Future<void> createDatabase() async {
         },
         onOpen: (database) async {
           await database.execute(
+            'create table if not exists user_operations_log('
+            'id integer primary key autoincrement,'
+            'operation text not null,'
+            'details text,'
+            'userName text,'
+            'dateAndTime text not null)',
+          );
+          await database.execute(
             'create table if not exists productTierPrices('
                 'id integer primary key autoincrement,'
                 'productId integer,'

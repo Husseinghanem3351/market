@@ -5,6 +5,7 @@ import 'package:market/features/products/data/models/product_model.dart';
 import 'package:market/features/products/presentation/cubit/cubit.dart';
 import 'package:market/features/products/presentation/cubit/states.dart';
 import 'package:market/global/global_methods.dart';
+import 'package:market/global/system_log.dart';
 import 'package:market/global/widgets/default_button.dart';
 import 'package:market/global/widgets/default_text_form_field.dart';
 
@@ -427,7 +428,27 @@ class _EditProductState extends State<EditProduct> {
                             width: double.infinity,
                             height: 48,
                             child: DefaultButton(
-                              onPressed: () {
+                              onPressed: () async {
+                                final oldValues = 'الاسم: ${widget.productModel.name}، سعر البيع: ${widget.productModel.sellingPrice}، سعر الشراء: ${widget.productModel.buyingPrice}، الكمية: ${widget.productModel.quantity}، سعر الدولار: ${widget.productModel.dollarPrice}، الطرد: ${widget.productModel.packageQuantity} بسعر ${widget.productModel.packagePrice}';
+                                final reasonController = TextEditingController();
+                                final reason = await showDialog<String>(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    title: const Text('سبب تعديل المنتج'),
+                                    content: TextField(controller: reasonController, autofocus: true, decoration: const InputDecoration(labelText: 'سبب التعديل')),
+                                    actions: [
+                                      TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+                                      FilledButton(onPressed: () => Navigator.pop(dialogContext, reasonController.text.trim()), child: const Text('متابعة')),
+                                    ],
+                                  ),
+                                );
+                                if (reason == null || reason.isEmpty || !context.mounted) return;
+                                final newValues = 'الاسم: ${productNameController.text}، سعر البيع: ${sellingPriceController.text}، سعر الشراء: ${buyingPriceController.text}، الكمية: ${quantityController.text}، سعر الدولار: ${dollarPriceController.text}، الطرد: ${packageController.text} بسعر ${packagePriceController.text}';
+                                await insertSystemLog(
+                                  'EDIT_PRODUCT',
+                                  'المنتج: ${widget.productModel.name}، السبب: $reason، قبل: $oldValues، بعد: $newValues',
+                                );
+                                if (!context.mounted) return;
                                 widget.productModel.barcodes = cubit.barcodes;
                                 widget.productModel.sellingPrice =
                                     parseDouble(sellingPriceController.text);

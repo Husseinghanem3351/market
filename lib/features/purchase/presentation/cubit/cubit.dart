@@ -9,6 +9,7 @@ import 'package:market/features/purchase/presentation/screens/company_account.da
 import 'package:market/global/widgets/show_toast.dart';
 import '../../../../global/global.dart';
 import '../../../../global/global_methods.dart';
+import '../../../../global/system_log.dart';
 import '../../../../global/use_cases.dart';
 import '../screens/purchases_screen.dart';
 import '../widgets/purchase_process_info_widget.dart';
@@ -251,6 +252,10 @@ class PurchasesCubit extends Cubit<PurchaseStates> {
         await insureDialog(context, 'هل انت متأكد انك تريد حذف هذه الفاتورة؟');
     if (insure == true) {
       await PurchasesUseCases.deletePurchaseUseCase(purchaseModel);
+      await insertSystemLog(
+        'DELETE_PURCHASE',
+        'المنتج: ${purchaseModel.productName}، رقم الحركة: ${purchaseModel.id ?? ''}',
+      );
     }
     emit(DeletePurchaseSuccessState());
   }
